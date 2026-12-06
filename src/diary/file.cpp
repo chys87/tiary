@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -118,19 +118,6 @@ bool is_trimmable_space(wchar_t c) {
 	default:
 		return false;
 	}
-}
-
-bool is_legal_label_name(std::wstring_view name) {
-	if (name.empty ()) {
-		return false;
-	}
-	if (name.find (L',') != std::wstring_view::npos) {
-		return false;
-	}
-	if (is_trimmable_space(name[0]) || is_trimmable_space(*name.rbegin())) {
-		return false;
-	}
-	return true;
 }
 
 /**
@@ -331,6 +318,19 @@ std::array<unsigned char, SHA512::DIGEST_LENGTH> format_2018_password_digest(std
 }
 
 } // Anonymous namespace
+
+bool is_legal_label_name(std::wstring_view name) {
+	if (name.empty ()) {
+		return false;
+	}
+	if (name.find (L',') != std::wstring_view::npos) {
+		return false;
+	}
+	if (is_trimmable_space(name[0]) || is_trimmable_space(*name.rbegin())) {
+		return false;
+	}
+	return true;
+}
 
 LoadFileRet load_global_options (GlobalOptionGroup &options, RecentFileList &recent_files)
 {

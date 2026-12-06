@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -143,6 +143,13 @@ void WindowAllLabels::slot_rename ()
 				old_name,
 				32);
 		if (new_name.empty () || new_name == old_name) {
+			return;
+		}
+		if (!is_legal_label_name (new_name)) {
+			dialog_message (
+					L"Invalid label name.\n"
+					L"A label name cannot contain commas,\n"
+					L"or start or end with a space."sv);
 			return;
 		}
 
