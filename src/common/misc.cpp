@@ -18,6 +18,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,24 +81,50 @@ bool read_whole_file(int fd, std::string *ret, size_t estimated_size) {
 
 namespace {
 
-bool direct_write(const char *filename, std::string_view data, std::string_view data2) {
-	FILE *fp = fopen(filename, "wb");
-	if (fp == nullptr) {
-		return false;
+// Write the whole buffer. Retry on partial writes and EINTR
+bool write_all(int fd, const void *data, size_t len) {
+	const char *p = static_cast<const char *>(data);
+	while (len) {
+		ssize_t l = write(fd, p, len);
+		if (l > 0) {
+			p += l;
+			len -= static_cast<size_t>(l);
+		} else if (l < 0 && errno == EINTR) {
+			continue;
+		} else {
+			return false;
+		}
 	}
-
-	if (fwrite_unlocked(data.data(), 1, data.size(), fp) != data.size()) {
-		fclose(fp);
-		return false;
-	}
-
-	if (!data2.empty() && fwrite_unlocked(data2.data(), 1, data2.size(), fp) != data2.size()) {
-		fclose(fp);
-		return false;
-	}
-
-	fclose(fp);
 	return true;
+}
+
+bool write_file_contents(int fd, std::string_view data, std::string_view data2) {
+	bool ret = write_all(fd, data.data(), data.size()) &&
+			write_all(fd, data2.data(), data2.size());
+	close(fd);
+	return ret;
+}
+
+// Overwrite the file, creating it (mode 0600) if it does not exist
+bool direct_write(const char *filename, std::string_view data, std::string_view data2) {
+	int fd = open(filename, O_WRONLY|O_CREAT|O_TRUNC, S_IRUSR|S_IWUSR);
+	if (fd < 0) {
+		return false;
+	}
+	return write_file_contents(fd, data, data2);
+}
+
+// Create a new file (exclusively, mode 0600 - this is a diary) and write to it.
+// Used for the temporary file, whose name is predictable: unlink first, so
+// that files (e.g. symlinks) pre-created by someone else can never be
+// followed or overwritten; O_EXCL then guards the unlink-open window.
+bool create_and_write(const char *filename, std::string_view data, std::string_view data2) {
+	unlink(filename);
+	int fd = open(filename, O_WRONLY|O_CREAT|O_EXCL, S_IRUSR|S_IWUSR);
+	if (fd < 0) {
+		return false;
+	}
+	return write_file_contents(fd, data, data2);
 }
 
 inline bool must_direct_write(const char *filename) {
@@ -115,7 +142,7 @@ bool safe_write_file(const char *filename, std::string_view data, std::string_vi
 		// Otherwise, write to a temporary file and rename it
 		std::string tmp_name = filename;
 		tmp_name += ".tiary.tmp";
-		if (!direct_write(tmp_name.c_str(), data, data2)) {
+		if (!create_and_write(tmp_name.c_str(), data, data2)) {
 			unlink(tmp_name.c_str());
 			return false;
 		}
