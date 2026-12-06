@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2019, 2022, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2019, 2022, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -58,14 +58,11 @@ bool read_whole_file(int fd, std::string *ret, size_t estimated_size) {
 			ret->append(buf.get(), l);
 		} else if (l == 0) {
 			break;
-#ifdef EAGAIN
-		} else if (errno == EAGAIN) {
+		} else if (errno == EINTR) {
+			// Interrupted by a signal. Retry.
+			// Otherwise, we may report a spurious read error
+			// (and lose the data the user edited in an editor).
 			continue;
-#endif
-#ifdef EWOULDBLOCK
-		} else if (errno == EWOULDBLOCK) {
-			continue;
-#endif
 		} else {
 			return false;
 		}
