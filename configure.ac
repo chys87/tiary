@@ -1,7 +1,7 @@
 dnl /***********************************************************************
 dnl  *
 dnl  * Tiary, a terminal-based diary keeping system for Unix-like systems
-dnl  * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+dnl  * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
 dnl  *
 dnl  * This software is licensed under the 3-clause BSD license.
 dnl  * See LICENSE in the source package and/or online info for details.
@@ -81,7 +81,7 @@ PKG_CHECK_MODULES([re2], [re2 >= 0.0.0], [
 					], [AC_MSG_WARN([*** re2 is unavailable.])])
 
 dnl Check for libcrypto from OpenSSL (Required)
-PKG_CHECK_MODULES([libcrypto], [libcrypto >= 1.0.2], [AC_SUBST(LIBS)], [AC_MSG_ERROR([*** libcrypto >= 1.0.2 is required.])])
+PKG_CHECK_MODULES([libcrypto], [libcrypto >= 1.1.0], [AC_SUBST(LIBS)], [AC_MSG_ERROR([*** libcrypto >= 1.1.0 is required.])])
 
 CONF_CPPFLAGS="$CONF_CPPFLAGS $pkg_cv_ncursesw_CFLAGS $pkg_cv_libxml2_CFLAGS $pkg_cv_re2_CFLAGS $pkg_cv_libcrypto_CFLAGS"
 CONF_LIBS="$CONF_LIBS $pkg_cv_ncursesw_LIBS $pkg_cv_libxml2_LIBS $pkg_cv_re2_LIBS $pkg_cv_libcrypto_LIBS"
@@ -91,8 +91,8 @@ bak_CXXFLAGS="$CXXFLAGS"
 bak_LIBS="$LIBS"
 CXXFLAGS="$CXXFLAGS $pkg_cv_libcrypto_CFLAGS"
 LIBS="$LIBS $pkg_cv_libcrypto_LIBS"
-AC_CHECK_FUNCS([MD5_Update SHA512_Update EVP_aes_256_cbc EVP_CIPHER_CTX_new], [],
-				[AC_MSG_ERROR([*** MD5, SHA512, EVP-AES-256-CBC are required])])
+AC_CHECK_FUNCS([EVP_MD_CTX_new EVP_DigestInit_ex EVP_DigestUpdate EVP_DigestFinal_ex EVP_sha512 EVP_aes_256_cbc EVP_CIPHER_CTX_new], [],
+				[AC_MSG_ERROR([*** EVP-SHA512 and EVP-AES-256-CBC are required])])
 CXXFLAGS="$bak_CXXFLAGS"
 LIBS="$bak_LIBS"
 
