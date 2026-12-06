@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -87,8 +87,10 @@ std::wstring utf8_to_wstring(std::string_view s, wchar_t substitute) {
 		} else if (p + n > e) {
 			if (substitute) {
 				*iw++ = substitute;
-				break;
 			}
+			// Truncated multi-byte sequence at the end.
+			// Always stop, whether it is replaced or ignored.
+			break;
 		} else {
 			char32_t u = uint8_t(*p++) & (0xffu >> n);
 			for (unsigned i = n - 1; i; --i) {
