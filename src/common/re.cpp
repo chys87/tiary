@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -47,6 +47,20 @@ std::vector<std::pair<size_t, size_t>> Re::match(std::wstring_view str) const {
 		size_t wchar_offset = utf8_count_chars({utf8.data(), size_t(match.data() - utf8.data())});
 		size_t wchar_len = utf8_count_chars({match.data(), match.length()});
 		ret.push_back (std::make_pair (wchar_offset, wchar_len));
+
+		// RE2 does not advance the input on an empty match
+		// (e.g. the pattern "a*"), which would cause an infinite loop.
+		// Advance one character ourselves in this case.
+		if (match.length() == 0) {
+			if (input.empty()) {
+				break; // Matched the empty string at the end
+			}
+			unsigned skip = utf8_len_by_first_byte (static_cast <unsigned char> (*input.data()));
+			if (skip == 0 || skip > input.size ()) {
+				skip = 1; // Invalid or truncated UTF-8
+			}
+			input.remove_prefix (skip);
+		}
 	}
 
 	return ret;
