@@ -73,7 +73,7 @@ CXXFLAGS="$bak_CXXFLAGS"
 LIBS="$bak_LIBS"
 
 dnl Check for libxml2 (Required)
-PKG_CHECK_MODULES([libxml2], [libxml-2.0 >= 2.6.0],[],[AC_MSG_ERROR([*** libxml2 >= 2.7.0 is required.])])
+PKG_CHECK_MODULES([libxml2], [libxml-2.0 >= 2.6.0],[],[AC_MSG_ERROR([*** libxml2 >= 2.6.0 is required.])])
 
 dnl Check for RE2 (Optional)
 PKG_CHECK_MODULES([re2], [re2 >= 0.0.0], [
@@ -130,10 +130,8 @@ if ! test x"$ac_cv_sizeof_char32_t" = x4; then
 fi
 
 dnl Check for required header stdint.h
-AC_CHECK_HEADER([stdint.h])
-if test -z "$ac_cv_header_stdint_h"; then
-	AC_MSG_ERROR([*** <stdint.h> missing on your system.])
-fi
+AC_CHECK_HEADER([stdint.h], [],
+		[AC_MSG_ERROR([*** <stdint.h> missing on your system.])])
 
 dnl Check for builtins
 AC_MSG_CHECKING([if the compiler supports __builtin_bswap16])
