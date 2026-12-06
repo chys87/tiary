@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2010, 2018, 2019, 2020, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2010, 2018, 2019, 2020, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -69,6 +69,16 @@ std::vector <std::pair <size_t, size_t> >
 find_all(std::wstring_view haystack, std::wstring_view needle)
 {
 	std::vector <std::pair <size_t, size_t> > ret;
+	if (needle.empty ()) {
+		// An empty needle matches at every position, with length 0,
+		// consistent with find(""). (Handling it here also avoids
+		// an infinite loop below.)
+		ret.reserve (haystack.length () + 1);
+		for (size_t k = 0; k <= haystack.length (); ++k) {
+			ret.emplace_back (k, 0);
+		}
+		return ret;
+	}
 	size_t neelen = needle.length ();
 	size_t haylen = haystack.length ();
 	size_t offset = 0;

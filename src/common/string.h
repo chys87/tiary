@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -63,7 +63,9 @@ std::wstring strlower(std::wstring_view);
  * @brief	Find all occurrences of a substring
  * @result	For each occurrence, return the offset and length
  *
- * We return the length in the result to align with PcRe::match
+ * We return the length in the result to align with PcRe::match.
+ * An empty needle matches at every position, with length 0,
+ * consistent with @c find.
  */
 std::vector <std::pair <size_t, size_t> >
 	find_all(std::wstring_view haystack, std::wstring_view needle);
