@@ -30,8 +30,6 @@ libcommon_a_SOURCES = \
 	datetime.h \
 	datetime.cpp \
 	datetime_format.cpp \
-	debuglog.h \
-	debuglog.cpp \
 	digest.h \
 	dir.h \
 	dir.cpp \
