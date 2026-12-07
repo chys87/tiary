@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -58,7 +58,7 @@ void UIString::output (Control &ctrl, Size pos, Size size) const
 	unsigned wid = size.x;
 	unsigned height = size.y;
 	const SplitStringLineList &lst = split_line (wid);
-	const SplitStringLine *ptr = &lst[0];
+	const SplitStringLine *ptr = lst.data ();
 
 	for (unsigned n=minU(height,lst.size()); n; --n) {
 		if (get_hotkey_pos () - ptr->begin < ptr->len) {

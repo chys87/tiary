@@ -189,11 +189,13 @@ std::string wstring_to_utf8(std::u32string_view src) {
 
 std::wstring mbs_to_wstring(std::string_view src) {
 	size_t len = src.size();
+	if (len == 0)
+		return {};
 	std::unique_ptr<wchar_t[]> buffer{new wchar_t[len+1]};
 	wchar_t *w = buffer.get();
 
 	mbstate_t state = {};
-	for (const char *s = &src[0], *e = &src[len]; s < e; ) {
+	for (const char *s = src.data(), *e = src.data() + len; s < e; ) {
 		std::make_signed_t<size_t> convret = mbrtowc(w, s, e - s, &state);
 		if (convret < 0) {
 			w = buffer.get();
