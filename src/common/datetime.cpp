@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -164,12 +164,10 @@ uint64_t make_datetime (const ReadableDateTime &rdt) noexcept
 
 uint64_t make_datetime_local (time_t t) noexcept
 {
-#if 0 //def TIARY_HAVE_LOCALTIME_R_AND_GMTIME_R
 	struct tm tmbuf;
 	struct tm *T = localtime_r (&t, &tmbuf);
-#else
-	struct tm *T = localtime (&t);
-#endif
+	if (T == nullptr)
+		return INVALID_DATETIME;
 	struct ReadableDate rd = { (unsigned)T->tm_year+1900, (unsigned)T->tm_mon+1, (unsigned)T->tm_mday };
 	struct ReadableTime rt = { (unsigned)T->tm_hour, (unsigned)T->tm_min, (unsigned)T->tm_sec };
 	return make_datetime (rd, rt);
