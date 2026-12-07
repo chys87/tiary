@@ -35,7 +35,7 @@ EvpAesKey evp_aes_key_gen(std::string_view password);
 EvpAesIV evp_aes_iv_gen();
 
 /**
- * Encrypt a sries of bytes using EVP-AES-256-CBC.
+ * Encrypt a series of bytes using EVP-AES-256-CBC.
  * The IV is generated at random and stored in the first 16 bytes of the resulting
  * ciphertext.
  *

@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2010, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2010, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -63,7 +63,7 @@ void write_for_view(MultiLineRichText *mrt,
 	PaletteID palette = PALETTE_ID_SHOW_NORMAL;
 	for (const auto &item: split_line (edit_line_width, ent.text)) {
 		size_t begin = base_offset + item.begin;
-		// If a line begins with a space, it's considered the first line of a qutoed paragraph
+		// If a line begins with a space, it's considered the first line of a quoted paragraph
 		if (item.len && (mrt->text[begin] == L' ')) {
 			palette = PALETTE_ID_SHOW_QUOTE;
 		}
@@ -261,4 +261,4 @@ void view_all_entries (const DiaryEntryList &entries, const std::wstring &longti
 			Size{view_line_width + 3, 0});
 }
 
-} // namespace tairy
+} // namespace tiary

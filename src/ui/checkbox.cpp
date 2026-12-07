@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -78,7 +78,7 @@ void CheckBox::redraw ()
 		pos = put (pos, L'[');
 	}
 	move_cursor (pos);
-	// U+00D7 is Multipilcation sign
+	// U+00D7 is multiplication sign
 	pos = put (pos, status ? (
 				terminal_emulator_correct_wcwidth () ? L'\u00d7' : L'x'
 				) : L' ');

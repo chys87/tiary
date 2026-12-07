@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2010, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2010, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -87,7 +87,7 @@ std::string wstring_to_utf8(std::u32string_view src);
  * @result	The converted wide (Unicode) string
  *
  * An empty string is returned if any error occurs.
- * (Many encodings are not as robust as UTF-8. Usually one error jungles all
+ * (Many encodings are not as robust as UTF-8. Usually one error jumbles all
  * remaining data. So we do not attempt recovering at all.)
  */
 std::wstring mbs_to_wstring(std::string_view);

@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -73,7 +73,7 @@ private:
 /**
  * @brief	Class for a "signal"
  *
- * This class simulates Qt's singal-slot mechanism. Though much less powerful,
+ * This class simulates Qt's signal-slot mechanism. Though much less powerful,
  * it still can be very handy.
  * Thanks to C++11 variadic templates, we can have a neat and clean implementation.
  *

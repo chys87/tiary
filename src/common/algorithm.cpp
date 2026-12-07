@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -45,7 +45,7 @@ inline bool operator > (const UIntInd &a, const UIntInd &b)
 void min_max_programming (unsigned *result, const unsigned *min, const unsigned *max, unsigned n, unsigned S)
 {
 	/*
-	 * Although it seems everything here is in unsinged, we allow sum (max, n) to be larger than UINT_MAX
+	 * Although it seems everything here is in unsigned, we allow sum (max, n) to be larger than UINT_MAX
 	 * Actually this happens in our program.
 	 */
 	if (n == 0) {

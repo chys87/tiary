@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -328,12 +328,12 @@ unsigned get_file_attr (const wchar_t *name)
 std::pair<std::wstring,std::wstring> split_pathname(std::wstring_view name, bool canonicalize) {
 	std::wstring::size_type last_split = name.rfind (L'/');
 
-	// If a backslash exists in name, this is true;
+	// If a slash exists in name, this is true;
 	// If not, last_split = npos = -1, this is also true;
 	std::wstring_view basename = name.substr(last_split + 1);
 
 	std::wstring dirname;
-	if (last_split == std::wstring::npos) { // No backslash exist in name
+	if (last_split == std::wstring::npos) { // No slash exists in name
 		if (canonicalize) {
 			dirname = get_current_dir <wchar_t> ();
 		} else {

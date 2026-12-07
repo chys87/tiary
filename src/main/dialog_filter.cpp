@@ -283,7 +283,7 @@ void DialogFilter::slot_choose_label ()
 	}
 }
 
-} // anonoymous namespace
+} // anonymous namespace
 
 void dialog_filter (const DiaryEntryList &entries, FilterGroup &filter)
 {
