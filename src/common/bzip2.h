@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -22,14 +22,15 @@
 #define TIARY_COMMON_BZIP2_H
 
 #include <stddef.h>
-#include <vector>
+#include <optional>
 #include <string>
 #include <string_view>
 
 namespace tiary {
 
-// If anything unexpected happens, returns an empty vector
-// We trust contemporary compilers, assuming that the returned vector will
+// If anything unexpected happens, bunzip2 returns an empty string,
+// and bzip2 returns std::nullopt
+// We trust contemporary compilers, assuming that the returned string will
 // not be deep-copied once and again.
 //
 // The second argument, though having type size_t, cannot exceed
@@ -37,13 +38,13 @@ namespace tiary {
 // is unnecessary here.)
 
 std::string bunzip2(const void *, size_t);
-std::string bzip2(const void *, size_t);
+std::optional<std::string> bzip2(const void *, size_t);
 
 inline std::string bunzip2(std::string_view s) {
 	return bunzip2(s.data(), s.length());
 }
 
-inline std::string bzip2(std::string_view s) {
+inline std::optional<std::string> bzip2(std::string_view s) {
 	return bzip2 (s.data (), s.length ());
 }
 

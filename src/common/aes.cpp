@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2018, chys <admin@CHYS.INFO>
+ * Copyright (C) 2018, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -40,18 +40,18 @@ EvpAesIV evp_aes_iv_gen() {
 	return res;
 }
 
-std::string evp_aes_encrypt(std::string_view plaintext, std::string_view password) {
+std::optional<std::string> evp_aes_encrypt(std::string_view plaintext, std::string_view password) {
 	EvpAesKey key = evp_aes_key_gen(password);
 	EvpAesIV iv = evp_aes_iv_gen();
 
 	EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
 	if (ctx == nullptr)
-		return {};
+		return std::nullopt;
 
 	int ret = EVP_EncryptInit_ex(ctx, EVP_aes_256_cbc(), nullptr, key.data(), iv.data());
 	if (ret != 1) {
 		EVP_CIPHER_CTX_free(ctx);
-		return {};
+		return std::nullopt;
 	}
 
 	int block_size = EVP_CIPHER_CTX_block_size(ctx);
@@ -66,14 +66,14 @@ std::string evp_aes_encrypt(std::string_view plaintext, std::string_view passwor
 			reinterpret_cast<const unsigned char *>(plaintext.data()), plaintext.size());
 	if (ret != 1) {
 		EVP_CIPHER_CTX_free(ctx);
-		return {};
+		return std::nullopt;
 	}
 	ciphertext_len += len;
 
 	ret = EVP_EncryptFinal_ex(ctx, reinterpret_cast<unsigned char *>(&ciphertext[ciphertext_len]), &len);
 	if (ret != 1) {
 		EVP_CIPHER_CTX_free(ctx);
-		return {};
+		return std::nullopt;
 	}
 	ciphertext_len += len;
 

@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2018-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2018-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -22,6 +22,7 @@
  */
 
 #include <array>
+#include <optional>
 #include <string_view>
 #include <openssl/evp.h>
 
@@ -38,9 +39,9 @@ EvpAesIV evp_aes_iv_gen();
  * The IV is generated at random and stored in the first 16 bytes of the resulting
  * ciphertext.
  *
- * In case of an error, which is highly unlikely, an empty string is returned.
+ * In case of an error, which is highly unlikely, @c std::nullopt is returned.
  */
-std::string evp_aes_encrypt(std::string_view plaintext, std::string_view password);
+std::optional<std::string> evp_aes_encrypt(std::string_view plaintext, std::string_view password);
 
 /**
  * Decrypt a string encrypted with @c evp_aes_encrypt.

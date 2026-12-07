@@ -58,22 +58,17 @@ std::string bunzip2(const void *data, size_t len) {
 	return ret;
 }
 
-std::string bzip2(const void *data, size_t len) {
+std::optional<std::string> bzip2(const void *data, size_t len) {
 	unsigned destlen = len/64 + len + 650; // ref to libbzip2's documentation
 
 	std::string ret;
 	ret.resize(destlen);
 
-	unsigned newsize;
-
-	if (BZ2_bzBuffToBuffCompress (&ret[0], &destlen, (char *)data, len, 9, 0, 0) == BZ_OK) {
-		newsize = destlen;
-	}
-	else {
-		newsize = 0;
+	if (BZ2_bzBuffToBuffCompress (&ret[0], &destlen, (char *)data, len, 9, 0, 0) != BZ_OK) {
+		return std::nullopt;
 	}
 
-	ret.resize (newsize);
+	ret.resize (destlen);
 	return ret;
 }
 

@@ -68,6 +68,7 @@
 #include "common/digest.h"
 #include "common/format.h"
 #include "common/string.h"
+#include <optional>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -529,13 +530,23 @@ bool save_file (const char *filename,
 
 	// Finished building the XML tree. Now make the XML text
 	// Make the data to everything that will finally be written to file
-	std::string everything = bzip2(xml_make(root));
+	std::optional<std::string> everything = bzip2(xml_make(root));
 	xml_free (root);
+
+	// Compress error? Do not write anything to the file
+	if (!everything) {
+		return false;
+	}
 
 	// Is there a password?
 	if (!password.empty ()) {
 		// Yes. Encrypt
-		everything = evp_aes_encrypt(everything, password);
+		std::optional<std::string> encrypted = evp_aes_encrypt(*everything, password);
+
+		// Encrypt error? Do not write anything to the file
+		if (!encrypted) {
+			return false;
+		}
 
 		// Encrypted file header
 		char header[16 + SHA512::DIGEST_LENGTH];
@@ -543,11 +554,11 @@ bool save_file (const char *filename,
 		memcpy(header + 16, format_2018_password_digest(password).data(), SHA512::DIGEST_LENGTH);
 
 		// Write to file
-		return safe_write_file(filename, {header, sizeof(header)}, everything);
+		return safe_write_file(filename, {header, sizeof(header)}, *encrypted);
 	}
 	else {
 		// Write to file
-		return safe_write_file(filename, everything);
+		return safe_write_file(filename, *everything);
 	}
 }
 
