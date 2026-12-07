@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -18,9 +18,9 @@
 #include "ui/paletteid.h"
 #include "common/algorithm.h"
 #include "common/containers.h"
-#include "common/format.h"
 #include "common/string.h"
 #include "common/unicode.h"
+#include <format>
 #include <wctype.h>
 #include <math.h>
 #include <unordered_set>
@@ -102,33 +102,33 @@ TimeSpan get_span (const DiaryEntryList &lst)
 
 void append_stat(ui::MultiLineRichText *mrt, const Stat &info) {
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Characters          "sv, format_dec(info.characters, 8));
+			L"Characters          "sv, std::format(L"{:8}", info.characters));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Printable characters"sv, format_dec(info.char_graph, 8));
+			L"Printable characters"sv, std::format(L"{:8}", info.char_graph));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Non-CJK words       "sv, format_dec(info.words, 8));
+			L"Non-CJK words       "sv, std::format(L"{:8}", info.words));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"CJK characters      "sv, format_dec(info.cjks, 8));
+			L"CJK characters      "sv, std::format(L"{:8}", info.cjks));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Paragraphs          "sv, format_dec(info.paragraphs, 8));
+			L"Paragraphs          "sv, std::format(L"{:8}", info.paragraphs));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"UTF-8 bytes         "sv, format_dec(info.bytes, 8));
+			L"UTF-8 bytes         "sv, std::format(L"{:8}", info.bytes));
 }
 
 void append_average_stat(ui::MultiLineRichText *mrt, const Stat &info, unsigned n) {
 	double x = 1. / n;
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Characters          "sv, format_double(info.characters * x, 8, 4));
+			L"Characters          "sv, std::format(L"{:13.4f}", info.characters * x));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Printable characters"sv, format_double(info.char_graph * x, 8, 4));
+			L"Printable characters"sv, std::format(L"{:13.4f}", info.char_graph * x));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Non-CJK words       "sv, format_double(info.words * x, 8, 4));
+			L"Non-CJK words       "sv, std::format(L"{:13.4f}", info.words * x));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"CJK characters      "sv, format_double(info.cjks * x, 8, 4));
+			L"CJK characters      "sv, std::format(L"{:13.4f}", info.cjks * x));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Paragraphs          "sv, format_double(info.paragraphs * x, 8, 4));
+			L"Paragraphs          "sv, std::format(L"{:13.4f}", info.paragraphs * x));
 	mrt->append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"UTF-8 bytes         "sv, format_double(info.bytes * x, 8, 4));
+			L"UTF-8 bytes         "sv, std::format(L"{:13.4f}", info.bytes * x));
 }
 
 } // anonymous namespace
@@ -157,7 +157,7 @@ void display_statistics (const DiaryEntryList &all_entries,
 			}
 		}
 		mrt.append(ui::PALETTE_ID_SHOW_BOLD,
-			L"Displayed entries   "sv, format_dec(filtered_entries->size(), 8));
+			L"Displayed entries   "sv, std::format(L"{:8}", filtered_entries->size()));
 		append_stat(&mrt, info);
 		mrt.append(ui::PALETTE_ID_SHOW_NORMAL);
 	}
@@ -177,20 +177,20 @@ void display_statistics (const DiaryEntryList &all_entries,
 	}
 
 	mrt.append(ui::PALETTE_ID_SHOW_BOLD,
-		L"All entries         "sv, format_dec(all_entries.size(), 8));
+		L"All entries         "sv, std::format(L"{:8}", all_entries.size()));
 	append_stat(&mrt, info);
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL);
 
 	TimeSpan span = get_span (all_entries);
 	unsigned days = extract_date_from_datetime (span.max) - extract_date_from_datetime (span.min) + 1;
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL,
-			format(L"Date span           %8a days (%b - %c)"sv,
+			std::format(L"Date span           {:8} days ({} - {})"sv,
 				days,
 				format_datetime(span.min, L"%m/%d/%Y"sv),
 				format_datetime(span.max, L"%m/%d/%Y"sv))
 		);
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL,
-		L"Entries per day     "sv, format_double(double(all_entries.size()) / days, 8, 4));
+		L"Entries per day     "sv, std::format(L"{:13.4f}", double(all_entries.size()) / days));
 
 	unsigned n_labels = 0;
 	unsigned n_distinct_labels;
@@ -205,9 +205,9 @@ void display_statistics (const DiaryEntryList &all_entries,
 		n_distinct_labels = all_labels.size ();
 	}
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Labels              "sv, format_dec(n_distinct_labels, 8));
+			L"Labels              "sv, std::format(L"{:8}", n_distinct_labels));
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL,
-			L"Labels per entry    "sv, format_double(double(n_labels) / all_entries.size(), 8, 4));
+			L"Labels per entry    "sv, std::format(L"{:13.4f}", double(n_labels) / all_entries.size()));
 
 	mrt.append(ui::PALETTE_ID_SHOW_NORMAL);
 

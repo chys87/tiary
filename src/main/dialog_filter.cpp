@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -34,8 +34,8 @@
 #include "ui/dialog_select.h"
 #include "ui/layout.h"
 #include "ui/chain.h"
-#include "common/format.h"
 #include "common/string.h"
+#include <format>
 
 namespace tiary {
 
@@ -242,7 +242,7 @@ void DialogFilter::slot_ok ()
 #ifdef TIARY_USE_RE2
 		if (!*filter) {
 			delete filter;
-			dialog_message(format(L"Invalid regular expression: \"%a\""sv, txt_title.get_text()));
+			dialog_message(std::format(L"Invalid regular expression: \"{}\""sv, txt_title.get_text()));
 			set_focus_ptr (&txt_title);
 			return;
 		}
@@ -258,7 +258,7 @@ void DialogFilter::slot_ok ()
 #ifdef TIARY_USE_RE2
 		if (!*filter) {
 			delete filter;
-			dialog_message(format(L"Invalid regular expression: \"%a\""sv, txt_text.get_text()));
+			dialog_message(std::format(L"Invalid regular expression: \"{}\""sv, txt_text.get_text()));
 			set_focus_ptr (&txt_text);
 			return;
 		}

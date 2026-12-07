@@ -23,9 +23,9 @@
 #include "ui/dialog_input.h"
 #include "ui/dialog_message.h"
 #include "diary/diary.h"
-#include "common/format.h"
 #include "common/containers.h"
 #include "common/string.h"
+#include <format>
 
 /**
  * @file	main/dialog_all_labels.cpp
@@ -139,7 +139,7 @@ void WindowAllLabels::slot_rename ()
 		const std::wstring &old_name = lst_labels.get_items () [k];
 		std::wstring new_name = dialog_input2 (
 				L"Rename label"sv,
-				format(L"Enter the new name for \"%a\":"sv, old_name),
+				std::format(L"Enter the new name for \"{}\":"sv, old_name),
 				old_name,
 				32);
 		if (new_name.empty () || new_name == old_name) {
@@ -153,20 +153,22 @@ void WindowAllLabels::slot_rename ()
 			return;
 		}
 
-		std::wstring_view warning_template;
+		std::wstring warning;
 		WindowMessageButton msg_buttons;
 
 		if (all_labels.find (new_name) != all_labels.end ()) { // This label already exists
-			warning_template = L"Label \"%b\" already exists. Are you sure you want to merge \"%a\" into \"%b\"?\n"
-						L"This operation cannot be undone!"sv;
+			warning = std::format(L"Label \"{}\" already exists. Are you sure you want to merge \"{}\" into \"{}\"?\n"
+						L"This operation cannot be undone!"sv,
+					new_name, old_name, new_name);
 			msg_buttons = MESSAGE_YES|MESSAGE_NO|MESSAGE_DEFAULT_NO;
 		}
 		else {
-			warning_template = L"Are you sure you want to rename \"%a\" to \"%b\"?"sv;
+			warning = std::format(L"Are you sure you want to rename \"{}\" to \"{}\"?"sv,
+					old_name, new_name);
 			msg_buttons = MESSAGE_YES|MESSAGE_NO;
 		}
 
-		if (dialog_message(format(warning_template, old_name, new_name),
+		if (dialog_message(warning,
 					L"Rename label"sv, msg_buttons) == MESSAGE_YES) {
 
 			all_labels.erase (old_name);
@@ -192,7 +194,7 @@ void WindowAllLabels::slot_delete ()
 	size_t k = lst_labels.get_select ();
 	if (k < lst_labels.get_items ().size ()) {
 		const std::wstring &old_name = lst_labels.get_items () [k];
-		if (dialog_message(format(L"Are you sure you want to delete label \"%a\"?\nThis operation cannot be undone!"sv,
+		if (dialog_message(std::format(L"Are you sure you want to delete label \"{}\"?\nThis operation cannot be undone!"sv,
 					old_name), L"Delete label"sv, MESSAGE_YES|MESSAGE_NO) == MESSAGE_YES) {
 			all_labels.erase (old_name);
 			for (DiaryEntryList::iterator it = entries.begin (); it != entries.end (); ++it) {

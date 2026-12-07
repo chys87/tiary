@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2016, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2016, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -25,8 +25,8 @@
 #include "ui/checkbox_label.h"
 #include "common/algorithm.h"
 #include "common/dir.h"
-#include "common/format.h"
 #include "common/string.h"
+#include <format>
 #include <list>
 
 namespace tiary {
@@ -183,7 +183,7 @@ void WindowSelectFile::slot_ok ()
 		// Possibly need to warn against overwriting
 		if (!(attr & FILE_ATTR_NONEXIST) && (options_ & SELECT_FILE_WARN_OVERWRITE)) {
 			// Warn
-			if (dialog_message(format(L"File \"%a\" already exists. Overwrite it?"sv, text_input_.get_text()),
+			if (dialog_message(std::format(L"File \"{}\" already exists. Overwrite it?"sv, text_input_.get_text()),
 						MESSAGE_YES|MESSAGE_NO|MESSAGE_DEFAULT_NO) != MESSAGE_YES) {
 				return;
 			}

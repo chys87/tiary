@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -23,8 +23,8 @@
 #include "ui/mouse.h"
 #include "ui/scrollbar.h"
 #include "common/algorithm.h"
-#include "common/format.h"
 #include "common/string.h"
+#include <format>
 #include <utility>
 
 namespace tiary {
@@ -93,7 +93,7 @@ void RichText::redraw ()
 	choose_palette (PALETTE_ID_BACKGROUND);
 	clear({0, hgt}, {wid, 1});
 	put({0, hgt},
-			format(L"Lines %a-%b/%c"sv, top_line_ + 1, top_line_ + show_lines,
+			std::format(L"Lines {}-{}/{}"sv, top_line_ + 1, top_line_ + show_lines,
 				unsigned(mrt_.lines.size())));
 	// Scroll bar
 	clear({wid, 0}, {1, hgt + 1});

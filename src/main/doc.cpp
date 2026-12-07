@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2010, 2018, 2019, 2022 chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2010, 2018, 2019, 2022, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -23,8 +23,8 @@
 #include "ui/dialog_richtext.h"
 #include "ui/richtextlist.h"
 #include "ui/paletteid.h"
-#include "common/format.h"
 #include "common/string.h"
+#include <format>
 
 namespace tiary {
 
@@ -112,11 +112,11 @@ void show_license ()
 			});
 }
 
-constexpr std::wstring_view about = LR"(Tiary %a.%b.%c
+constexpr std::wstring_view about = LR"(Tiary {}.{}.{}
 
 
 Tiary, a terminal-based diary keeping system for Unix-like systems
-Copyright (C) %d, chys <admin@CHYS.INFO>
+Copyright (C) {}, chys <admin@CHYS.INFO>
 
 This software is licensed under the 3-clause BSD license.
 See License for details.
@@ -127,7 +127,7 @@ for use in the OpenSSL Toolkit (http://www.openssl.org/).
 
 void show_about ()
 {
-	ui::dialog_message(format(about,
+	ui::dialog_message(std::format(about,
 				unsigned(TIARY_MAJOR_VERSION),
 				unsigned (TIARY_MINOR_VERSION),
 				unsigned (TIARY_PATCH_VERSION),

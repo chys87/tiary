@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -19,8 +19,8 @@
  */
 
 #include "diary/config.h"
-#include "common/format.h"
 #include "common/unicode.h"
+#include <format>
 #include <string.h>
 #include <stdlib.h>
 
@@ -63,7 +63,7 @@ void OptionGroupBase::set(const char *name, std::wstring_view value) {
 }
 
 void OptionGroupBase::set(const char *name, unsigned value) {
-	data[name] = format_dec_narrow(value);
+	data[name] = std::format("{}", value);
 }
 
 void OptionGroupBase::set (const char *name, bool value)
@@ -86,7 +86,7 @@ void OptionGroupBase::set(const std::string &name, std::wstring_view value) {
 
 void OptionGroupBase::set (const std::string &name, unsigned value)
 {
-	data[name] = format_dec_narrow(value);
+	data[name] = std::format("{}", value);
 }
 
 void OptionGroupBase::set (const std::string &name, bool value)

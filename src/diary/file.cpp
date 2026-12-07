@@ -66,9 +66,9 @@
 #include "common/dir.h"
 #include "common/unicode.h"
 #include "common/digest.h"
-#include "common/format.h"
 #include "common/string.h"
 #include <optional>
+#include <format>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -473,7 +473,7 @@ bool save_global_options (const GlobalOptionGroup &options, const RecentFileList
 		*tail = recent_node;
 		tail = &recent_node->next;
 		recent_node->properties.emplace("file", wstring_to_utf8(rf.filename));
-		recent_node->properties.emplace("line", format_dec_narrow(rf.focus_entry));
+		recent_node->properties.emplace("line", std::format("{}", rf.focus_entry));
 	}
 
 	std::string xml = xml_make (root);

@@ -1,7 +1,7 @@
 # /***********************************************************************
 #  *
 #  * Tiary, a terminal-based diary keeping system for Unix-like systems
-#  * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2018, 2019,
+#  * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2018, 2019, 2026,
 #  * chys <admin@CHYS.INFO>
 #  *
 #  * This software is licensed under the 3-clause BSD license.
@@ -37,8 +37,6 @@ libcommon_a_SOURCES = \
 	dir.cpp \
 	external.h \
 	external.cpp \
-	format.h \
-	format.cpp \
 	misc.h \
 	misc.cpp \
 	re.h \

@@ -32,8 +32,8 @@ AC_DEFINE([TIARY_MAJOR_VERSION],MAJOR_VERSION,[Version])
 AC_DEFINE([TIARY_MINOR_VERSION],MINOR_VERSION,[Version])
 AC_DEFINE([TIARY_PATCH_VERSION],PATCH_VERSION,[Version])
 dnl Remember to change the years on every new year!
-AC_DEFINE([TIARY_COPYRIGHT_YEAR],["2009-2023"],[Copyright year])
-AC_DEFINE([TIARY_COPYRIGHT_YEAR_WIDE],[L"2009-2023"],[Copyright year])
+AC_DEFINE([TIARY_COPYRIGHT_YEAR],["2009-2026"],[Copyright year])
+AC_DEFINE([TIARY_COPYRIGHT_YEAR_WIDE],[L"2009-2026"],[Copyright year])
 
 dnl Define some useful feature macros
 AC_USE_SYSTEM_EXTENSIONS
@@ -190,16 +190,40 @@ AX_APPEND_COMPILE_FLAGS([-mcmodel=tiny])
 AX_APPEND_COMPILE_FLAGS([-Wall -Werror=return-type -Werror=delete-incomplete])
 AX_APPEND_LINK_FLAGS([-Wl,-O1 -Wl,--as-needed -Wl,--fatal-warnings -Wl,-z,relro -Wl,-z,noexecstack -Wl,-z,start-stop-visibility=hidden])
 
-dnl Check whether the compiler has some support for C++20 (prefer C++23/2b)
-AX_CHECK_COMPILE_FLAG([-std=gnu++2b],[
-	AX_APPEND_FLAG([-std=gnu++2b])
+dnl Require C++23
+AX_CHECK_COMPILE_FLAG([-std=gnu++23],[
+	AX_APPEND_FLAG([-std=gnu++23])
 ], [
-	AX_CHECK_COMPILE_FLAG([-std=gnu++20],[
-		AX_APPEND_FLAG([-std=gnu++20])
+	AX_CHECK_COMPILE_FLAG([-std=c++23],[
+		AX_APPEND_FLAG([-std=c++23])
 	],[
-		AC_MSG_ERROR(["-std=gnu++20" is not supported. You need a modern compiler.])
+		AC_MSG_ERROR(["-std=c++23" is not supported. You need a modern compiler.])
 	])
 ])
+
+dnl Check for C++23 formatting facilities
+AC_MSG_CHECKING([whether std::format is available])
+AC_COMPILE_IFELSE(
+	[AC_LANG_PROGRAM([[
+		#include <format>
+		#include <string>
+	]], [[
+		std::string narrow = std::format("{}", 1);
+		std::wstring wide = std::format(L"{}", 1);
+	]])],
+	[AC_MSG_RESULT([yes])],
+	[AC_MSG_ERROR([*** std::format is required])])
+
+AC_MSG_CHECKING([whether std::print is available])
+AC_COMPILE_IFELSE(
+	[AC_LANG_PROGRAM([[
+		#include <cstdio>
+		#include <print>
+	]], [[
+		std::print(stderr, "{}", 1);
+	]])],
+	[AC_MSG_RESULT([yes])],
+	[AC_MSG_ERROR([*** std::print is required])])
 
 dnl Let's always include tiary-config.h (renamed to avoid conflict with src/diary/config.h)
 CONF_CPPFLAGS="$CONF_CPPFLAGS -I\$(top_builddir)/src -I\$(top_srcdir)/src -include tiary-config.h"

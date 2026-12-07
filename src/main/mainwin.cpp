@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009-2023, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009-2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -24,11 +24,11 @@
 #include "ui/dialog_input.h"
 #include "ui/search_info.h"
 #include "common/unicode.h"
-#include "common/format.h"
 #include "diary/file.h"
 #include "diary/diary.h"
 #include "diary/config.h"
 #include "diary/filter.h"
+#include <format>
 #include "common/datetime.h"
 #include "common/algorithm.h"
 #include "common/dir.h"
@@ -251,7 +251,7 @@ MainWin::MainWin(std::wstring_view initial_filename)
 		case LOAD_FILE_NOT_FOUND: // No file. Just use the defaults
 			break;
 		default: // Warning, and use the defaults
-			ui::dialog_message(format(L"WARNING: Config file ~/%a reading error. Using defaults."sv,
+			ui::dialog_message(std::format(L"WARNING: Config file ~/{}/ reading error. Using defaults."sv,
 					TIARY_WIDIFY(GLOBAL_OPTION_FILE)));
 			break;
 	}
@@ -338,7 +338,7 @@ void MainWin::load(std::wstring_view filename) {
 	auto enter_password = [&nice_filename]() -> std::string {
 		return wstring_to_utf8(ui::dialog_input2(
 				L"Enter password"sv,
-				format(L"File \"%a\" is password protected. Please enter the password:"sv, nice_filename),
+				std::format(L"File \"{}\" is password protected. Please enter the password:"sv, nice_filename),
 				std::wstring(),
 				35,
 				ui::INPUT_PASSWORD));
@@ -363,27 +363,27 @@ void MainWin::load(std::wstring_view filename) {
 			return;
 
 		case LOAD_FILE_OBSOLETE:
-			error_info = format(L"Obsolete encrypted format (before 2018) is no longer supported: %a"sv, nice_filename);
+			error_info = std::format(L"Obsolete encrypted format (before 2018) is no longer supported: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_NOT_FOUND: // Not found. Warning
-			error_info = format(L"File not found: %a"sv, nice_filename);
+			error_info = std::format(L"File not found: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_PASSWORD: // Password incorrect.
 			error_info = L"Incorrect password."sv;
 			sleep (1);
 			break;
 		case LOAD_FILE_READ_ERROR:
-			error_info = format(L"Cannot read file: %a"sv, nice_filename);
+			error_info = std::format(L"Cannot read file: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_BUNZIP2:
 		case LOAD_FILE_XML:
-			error_info = format(L"File format error: %a"sv, nice_filename);
+			error_info = std::format(L"File format error: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_DECRYPTION:
-			error_info = format(L"File decryption error: %a"sv, nice_filename);
+			error_info = std::format(L"File decryption error: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_CONTENT:
-			error_info = format(L"File content error: %a\n"
+			error_info = std::format(L"File content error: {}\n"
 					L"This may be due to a bug. If possible, please send a copy of this file"
 					L" to chys <admin@chys.info> so that we can fix the problem and help "
 					L"recover the contents."sv, nice_filename);
@@ -399,15 +399,15 @@ void MainWin::load(std::wstring_view filename) {
 }
 
 void MainWin::save(std::wstring_view filename) {
-	std::wstring_view fmt;
+	std::wstring message;
 	if (save_file(wstring_to_mbs(filename).c_str(), entries, per_file_options, password_)) {
 		current_filename_ = filename;
 		saved = true;
-		fmt = L"Successfully saved \"%a\"."sv;
+		message = std::format(L"Successfully saved \"{}\"."sv, filename);
 	} else {
-		fmt = L"Cannot save file \"%a\"."sv;
+		message = std::format(L"Cannot save file \"{}\"."sv, filename);
 	}
-	ui::dialog_message(format(fmt, filename));
+	ui::dialog_message(message);
 }
 
 void MainWin::default_save ()
@@ -623,7 +623,7 @@ bool MainWin::check_save ()
 		return true;
 	}
 	switch (ui::dialog_message(
-				format(L"Save changes to \"%a\"?"sv, (
+				std::format(L"Save changes to \"{}\"?"sv, (
 					current_filename_.empty() ? L"<Untitled>"sv : std::wstring_view(current_filename_)
 				)),
 				ui::MESSAGE_YES|ui::MESSAGE_NO|ui::MESSAGE_CANCEL)) {

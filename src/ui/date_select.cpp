@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -14,8 +14,8 @@
 
 #include "ui/date_select.h"
 #include "common/algorithm.h"
-#include "common/format.h"
 #include "common/string.h"
+#include <format>
 #include <utility> // std::forward
 
 namespace tiary {
@@ -30,7 +30,7 @@ constexpr unsigned kYears = kLastYear - kFirstYear + 1;
 std::vector<std::wstring> make_year_names() {
 	std::vector<std::wstring> r(kYears);
 	for (unsigned k = 0; k < kYears; ++k) {
-		r[k] = format_dec(k + kFirstYear);
+		r[k] = std::format(L"{}", k + kFirstYear);
 	}
 	return r;
 }

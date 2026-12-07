@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2010, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2010, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -21,10 +21,11 @@
 #include "ui/ui.h"
 #include "common/unicode.h"
 #include "main/mainui.h"
+#include <cstdio>
+#include <print>
 #include <string.h>
 #include <stdlib.h>
 #include <locale>
-#include <stdio.h>
 #include <signal.h>
 
 using namespace tiary;
@@ -44,7 +45,7 @@ int main (int argc, char **argv)
 
 	parse_options (argc, argv);
 	if (argc >= 3) {
-		fputs_unlocked ("Too many arguments.\n", stderr);
+		std::print (stderr, "Too many arguments.\n");
 		exit (EXIT_FAILURE);
 	}
 
@@ -62,39 +63,37 @@ namespace {
 
 void option_version ()
 {
-	fprintf_unlocked (stderr, "\
-Tiary %u.%u.%u\n\
-\n\
-\n\
-Tiary, a terminal-based diary keeping system for Unix-like systems\n\
-Copyright (C) %s, chys <admin@CHYS.INFO>\n\
-\n\
-This software is licensed under the 3-clause BSD license.\n\
-See LICENSE in the source package and/or online info for details.\n",
-		TIARY_MAJOR_VERSION,
-		TIARY_MINOR_VERSION,
-		TIARY_PATCH_VERSION,
-		TIARY_COPYRIGHT_YEAR);
+	std::print (stderr, R"(Tiary {}.{}.{}
+
+
+Tiary, a terminal-based diary keeping system for Unix-like systems
+Copyright (C) {}, chys <admin@CHYS.INFO>
+
+This software is licensed under the 3-clause BSD license.
+See LICENSE in the source package and/or online info for details.
+)",
+			TIARY_MAJOR_VERSION,
+			TIARY_MINOR_VERSION,
+			TIARY_PATCH_VERSION,
+			TIARY_COPYRIGHT_YEAR);
 	exit (EXIT_SUCCESS);
 }
 
 void option_help ()
 {
-	fputs_unlocked (
-			"tiary [filename]\n",
-			stderr);
+	std::print (stderr, "tiary [filename]\n");
 	exit (EXIT_SUCCESS);
 }
 
 void option_unknown_long (const char *s)
 {
-	fprintf_unlocked (stderr, "Unknown option - --%s\n", s);
+	std::print (stderr, "Unknown option - --{}\n", s);
 	exit (EXIT_FAILURE);
 }
 
 void option_unknown_short (int c)
 {
-	fprintf_unlocked (stderr, "Unknown option - -%c\n", c);
+	std::print (stderr, "Unknown option - -{}\n", static_cast<char>(c));
 	exit (EXIT_FAILURE);
 }
 

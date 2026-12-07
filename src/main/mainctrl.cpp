@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -22,10 +22,10 @@
 #include "ui/paletteid.h"
 #include "ui/mouse.h"
 #include "common/algorithm.h"
-#include "common/format.h"
 #include "common/split_line.h"
 #include "common/string.h"
 #include "common/unicode.h"
+#include <format>
 #include <algorithm>
 #include <limits>
 
@@ -123,7 +123,7 @@ void MainCtrl::redraw ()
 		const DiaryEntry &entry = *ent_lst[i+info.first];
 
 		// Entry ID
-		pos = put(pos, format(L"%04a  "sv, id_map[&entry]));
+		pos = put(pos, std::format(L"{:04}  "sv, id_map[&entry]));
 
 		// Date
 		choose_palette (i == info.focus_pos ? ui::PALETTE_ID_ENTRY_DATE_SELECT : ui::PALETTE_ID_ENTRY_DATE);
