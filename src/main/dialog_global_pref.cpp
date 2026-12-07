@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -253,11 +253,12 @@ void WindowGlobalOptions::copy_options_to_controls (const GlobalOptionGroup &grp
 
 void WindowGlobalOptions::slot_default_file ()
 {
-	lbl_default_file_name.set_text(
-			get_full_pathname (
-				dialog_select_file(L"Default file"sv,
-					lbl_default_file_name.get_text (),
-					SELECT_FILE_READ)),
+	std::wstring filename = dialog_select_file(L"Default file"sv,
+			lbl_default_file_name.get_text (),
+			SELECT_FILE_READ);
+	if (filename.empty ())
+		return;
+	lbl_default_file_name.set_text (get_full_pathname (filename),
 			UIString::NO_HOTKEY);
 }
 
