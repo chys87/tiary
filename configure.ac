@@ -91,8 +91,8 @@ bak_CXXFLAGS="$CXXFLAGS"
 bak_LIBS="$LIBS"
 CXXFLAGS="$CXXFLAGS $pkg_cv_libcrypto_CFLAGS"
 LIBS="$LIBS $pkg_cv_libcrypto_LIBS"
-AC_CHECK_FUNCS([EVP_MD_CTX_new EVP_DigestInit_ex EVP_DigestUpdate EVP_DigestFinal_ex EVP_sha512 EVP_aes_256_cbc EVP_CIPHER_CTX_new], [],
-				[AC_MSG_ERROR([*** EVP-SHA512 and EVP-AES-256-CBC are required])])
+AC_CHECK_FUNCS([EVP_MD_CTX_new EVP_DigestInit_ex EVP_DigestUpdate EVP_DigestFinal_ex EVP_sha512 EVP_aes_256_cbc EVP_aes_256_gcm EVP_CIPHER_CTX_new EVP_CIPHER_CTX_ctrl EVP_PBE_scrypt RAND_bytes OPENSSL_cleanse], [],
+				[AC_MSG_ERROR([*** EVP-SHA512, EVP-AES-256-CBC, EVP-AES-256-GCM, and EVP-scrypt are required])])
 CXXFLAGS="$bak_CXXFLAGS"
 LIBS="$bak_LIBS"
 

@@ -53,6 +53,14 @@
  * 0000~000F Signature
  * 0010~004F SHA512(salt_2018a + password + salt_2018b)
  * 0050~     evp_aes_encrypt(bzip2(XML), password)
+ *
+ * Diary file format (encrypted file 2026):
+ * 0000~000F Signature
+ * 0010~001F scrypt salt
+ * 0020~002B AES-GCM nonce
+ * 002C~003B AES-GCM tag
+ * 003C~     AES-256-GCM(scrypt(password, salt), nonce, bzip2(XML))
+ *            The signature is used as the associated data.
  */
 
 #include "diary/file.h"
@@ -84,6 +92,10 @@ const char password_salt2018b[] = "TIARY, WRITTEN BY CHYS <ADMIN@CHYS.INFO>";
 
 const char new_format_signature_2009[16] = "TiaryEncrypted\0";
 const char new_format_signature_2018[16] = "TiaryEncrypted2";
+const char new_format_signature_2026[16] = "TiaryEncrypted3";
+
+constexpr size_t kEncrypted2026MinimumLength = sizeof(new_format_signature_2026) +
+		16 /* scrypt salt */ + 12 /* AES-GCM nonce */ + 16 /* AES-GCM tag */;
 
 /**
  * Parse the time format used in the @c <time> tag
@@ -382,11 +394,32 @@ LoadFileRet load_file (
 	}
 
 	password.clear ();
+	LoadFileRet success_ret = LOAD_FILE_SUCCESS;
 
 	// Encrypted?
 	if (everything.size() >= 32 && !memcmp(&everything[0], new_format_signature_2009, 16)) {
 		// Obsolete encryption format (insecure, prior to 2018)
 		return LOAD_FILE_OBSOLETE;
+	} else if (everything.size() >= kEncrypted2026MinimumLength &&
+			!memcmp(&everything[0], new_format_signature_2026, 16)) {
+		password = enter_password();
+		if (password.empty ()) { // User cancelation
+			return LOAD_FILE_PASSWORD;
+		}
+
+		std::optional<std::string> decrypted = evp_aes_gcm_decrypt(
+				std::string_view{&everything[16], everything.size() - 16}, password,
+				std::string_view{new_format_signature_2026, sizeof(new_format_signature_2026)});
+		if (!decrypted) {
+			password.clear ();
+			return LOAD_FILE_DECRYPTION;
+		}
+
+		// Decompress
+		everything = bunzip2(*decrypted);
+		if (everything.empty ()) {
+			return LOAD_FILE_BUNZIP2;
+		}
 	} else if (everything.size() >= 16 + SHA512::DIGEST_LENGTH && !memcmp(&everything[0], new_format_signature_2018, 16)) {
 		// Second 64 bytes: SHA(salt_2018a + password + salt_2018b)
 		password = enter_password();
@@ -406,6 +439,10 @@ LoadFileRet load_file (
 		}
 		// Decompress
 		everything = bunzip2(everything);
+		if (everything.empty ()) {
+			return LOAD_FILE_BUNZIP2;
+		}
+		success_ret = LOAD_FILE_DEPRECATED;
 	} else {
 		// Not encrypted
 		everything = bunzip2 (&everything[0], everything.size ());
@@ -425,7 +462,7 @@ LoadFileRet load_file (
 	if (!bool_ret) {
 		return LOAD_FILE_CONTENT;
 	}
-	return LOAD_FILE_SUCCESS;
+	return success_ret;
 }
 
 
@@ -540,21 +577,19 @@ bool save_file (const char *filename,
 
 	// Is there a password?
 	if (!password.empty ()) {
-		// Yes. Encrypt
-		std::optional<std::string> encrypted = evp_aes_encrypt(*everything, password);
+		// Yes. Encrypt with the current format.
+		std::optional<std::string> encrypted = evp_aes_gcm_encrypt(*everything, password,
+				std::string_view{new_format_signature_2026, sizeof(new_format_signature_2026)});
 
 		// Encrypt error? Do not write anything to the file
 		if (!encrypted) {
 			return false;
 		}
 
-		// Encrypted file header
-		char header[16 + SHA512::DIGEST_LENGTH];
-		memcpy(header, new_format_signature_2018, 16);
-		memcpy(header + 16, format_2018_password_digest(password).data(), SHA512::DIGEST_LENGTH);
-
 		// Write to file
-		return safe_write_file(filename, {header, sizeof(header)}, *encrypted);
+		return safe_write_file(filename,
+				std::string_view{new_format_signature_2026, sizeof(new_format_signature_2026)},
+				*encrypted);
 	}
 	else {
 		// Write to file

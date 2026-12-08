@@ -350,6 +350,7 @@ void MainWin::load(std::wstring_view filename) {
 				per_file_options,
 				password_);
 	switch (load_ret) {
+		case LOAD_FILE_DEPRECATED:
 		case LOAD_FILE_SUCCESS:
 			current_filename_ = full_filename;
 			main_ctrl.touch ();
@@ -359,6 +360,13 @@ void MainWin::load(std::wstring_view filename) {
 				if (it != recent_files.end ()) {
 					main_ctrl.set_focus (it->focus_entry);
 				}
+			}
+			if (load_ret == LOAD_FILE_DEPRECATED) {
+				// Do it here so that the content has been drawn on screen
+				ui::dialog_message (
+						L"This file is stored in the old 2018 encryption format.\n"
+						L"Saving it now will upgrade it to the current, more secure format. "
+						L"The upgraded file cannot be read by older versions of tiary."sv);
 			}
 			return;
 
@@ -380,7 +388,8 @@ void MainWin::load(std::wstring_view filename) {
 			error_info = std::format(L"File format error: {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_DECRYPTION:
-			error_info = std::format(L"File decryption error: {}"sv, nice_filename);
+			error_info = std::format(L"Decryption/authentication failed "
+					L"(wrong password or corrupted encrypted data): {}"sv, nice_filename);
 			break;
 		case LOAD_FILE_CONTENT:
 			error_info = std::format(L"File content error: {}\n"

@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -29,6 +29,7 @@ struct RecentFile; // Defined in diary.h
 enum LoadFileRet {
 	// We put the commas in the beginning of a line to make diff happy.
 	LOAD_FILE_SUCCESS
+	, LOAD_FILE_DEPRECATED // Deprecated format
 	, LOAD_FILE_OBSOLETE   // Obsolete format
 	, LOAD_FILE_NOT_FOUND  // File not found
 	, LOAD_FILE_READ_ERROR // Reading error
