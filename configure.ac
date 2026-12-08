@@ -106,17 +106,6 @@ dnl Check for a bunch of optional libc functions
 AC_CHECK_FUNCS([faccessat euidaccess eaccess mempcpy])
 AC_CHECK_FUNCS([strchrnul wcschrnul get_current_dir_name])
 
-dnl Check for optional unlocked FILE operations
-m4_foreach_w([f],[
-	getc getchar putc putchar clearerr feof ferror
-	fileno fflush fgetc fputc fread fwrite fgets fputs
-	fprintf vfprintf
-],[
-	AC_CHECK_FUNCS(f[_unlocked],[],[
-		AC_DEFINE(f[_unlocked],f,[Define to ]f[ if ]f[_unlocked is unavailable])
-	])
-])
-
 dnl Check for sizeof(wchar_t) (Must be 4)
 AC_CHECK_SIZEOF([wchar_t],[],[])
 if ! test x"$ac_cv_sizeof_wchar_t" = x4; then

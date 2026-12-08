@@ -36,10 +36,10 @@ bool read_whole_file(FILE *fp, std::string *ret, size_t estimated_size) {
 	std::unique_ptr<char[]> buf{new char[estimated_size]};
 
 	size_t l;
-	while ((l = fread_unlocked(buf.get(), 1, estimated_size, fp)) != 0) {
+	while ((l = fread(buf.get(), 1, estimated_size, fp)) != 0) {
 		ret->append(buf.get(), l);
 	}
-	if (ferror_unlocked(fp)) {
+	if (ferror(fp)) {
 		return false;
 	}
 	return true;
