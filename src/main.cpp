@@ -49,7 +49,10 @@ int main (int argc, char **argv)
 		exit (EXIT_FAILURE);
 	}
 
-	tiary::ui::init ();
+	if (!tiary::ui::init ()) {
+		std::print (stderr, "Your terminal does not support colors.\n");
+		return EXIT_FAILURE;
+	}
 	tiary::ui::set_mouse_status (true);
 
 	if (argc >= 2) {
