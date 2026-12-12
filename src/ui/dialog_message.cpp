@@ -4,7 +4,7 @@
 /***************************************************************************
  *
  * Tiary, a terminal-based diary keeping system for Unix-like systems
- * Copyright (C) 2009, 2018, 2019, chys <admin@CHYS.INFO>
+ * Copyright (C) 2009, 2018, 2019, 2026, chys <admin@CHYS.INFO>
  *
  * This software is licensed under the 3-clause BSD license.
  * See LICENSE in the source package and/or online info for details.
@@ -146,11 +146,21 @@ void WindowMessage::redraw ()
 	else {
 		width = lbl_text.get_max_text_width () + 4;
 	}
-	width = minU (maxU (n_buttons * 12, width), scr_size.x);
-	unsigned height = minU (lbl_text.split_line (width - 4).size () + 6, scr_size.y);
+	// Clamp the window to the screen, but never below the smallest size the
+	// fixed layout below can hold: centered buttons occupy 12 columns each
+	// (sharing the two border columns), and the text label needs 4 columns
+	// and 6 rows (padding plus the 3-row button line). Smaller values would
+	// make the unsigned arithmetic below underflow.
+	width = maxU (minU (maxU (n_buttons * 12, width), scr_size.x),
+			n_buttons * 12 - 2);
+	unsigned height = maxU (minU (lbl_text.split_line (width - 4).size () + 6,
+			scr_size.y), 7);
 
 	Size win_size{width, height};
-	move_resize ((scr_size - win_size) / 2, win_size);
+	// (scr|win)-win never underflows, even if the window is larger than the
+	// screen; the screen commit code clips such windows. FixedWindow uses
+	// the same trick to center windows.
+	move_resize (((scr_size | win_size) - win_size) / 2, win_size);
 	lbl_text.move_resize({2, 1}, win_size - Size{4, 6});
 
 	const Size button_size{10, 3};

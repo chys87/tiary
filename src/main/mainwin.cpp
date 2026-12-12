@@ -275,8 +275,11 @@ MainWin::~MainWin ()
 
 void MainWin::redraw ()
 {
-	ui::Size scrsize = ui::get_screen_size ();
-	scrsize -= ui::Size{1, 0};
+	// The fixed layout (menu bar, entry area, hotkey hint bar) needs at
+	// least 3 rows, and the rightmost column is reserved. The minimum
+	// prevents unsigned underflow on extremely small terminals.
+	ui::Size scrsize = (ui::get_screen_size () | ui::Size{1, 3})
+			- ui::Size{1, 0};
 	move_resize(ui::Size{}, scrsize);
 	menu_bar.move_resize(ui::Size{}, ui::Size{scrsize.x, 1});
 	main_ctrl.move_resize(ui::Size{0, 1}, scrsize - ui::Size{0, 2});
