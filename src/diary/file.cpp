@@ -369,6 +369,11 @@ LoadFileRet load_global_options (GlobalOptionGroup &options, RecentFileList &rec
 	if (!ret) {
 		return LOAD_FILE_CONTENT;
 	}
+	// Clamp to the range offered by the preferences dialog (1..8).
+	// A hand-edited config file could contain other values, which would
+	// break the entry list layout and mouse mapping arithmetic.
+	options.set (GLOBAL_OPTION_EXPAND_LINES,
+			maxU (1u, minU (options.get_num (GLOBAL_OPTION_EXPAND_LINES), 8u)));
 	return LOAD_FILE_SUCCESS;
 }
 
